@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Juego: Completa la frase</title>
+  <style>
+    body {
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      text-align: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #f6d365, #fda085);
+      color: #333;
+    }
+    h1 {
+      color: #4a148c;
+      text-shadow: 2px 2px #ffd54f;
+    }
+    .frase {
+      font-size: 1.4em;
+      margin: 20px 0;
+      background: #fff3e0;
+      border: 2px solid #ffb74d;
+      border-radius: 15px;
+      padding: 15px;
+      box-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+    }
+    select, textarea {
+      font-size: 1em;
+      padding: 8px;
+      border-radius: 8px;
+      border: 2px solid #4a148c;
+      background: #f3e5f5;
+      margin-top: 10px;
+    }
+    textarea {
+      width: 80%;
+      height: 80px;
+      resize: none;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 1em;
+      cursor: pointer;
+      border-radius: 12px;
+      border: none;
+      background: #4a148c;
+      color: white;
+      font-weight: bold;
+      box-shadow: 2px 2px 6px rgba(0,0,0,0.3);
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #7b1fa2;
+      transform: scale(1.05);
+    }
+    #resultado {
+      margin-top: 15px;
+      font-weight: bold;
+      font-size: 1.2em;
+    }
+    #puntos {
+      margin-top: 20px;
+      font-size: 1.3em;
+      color: #1b5e20;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌟 Completa la frase 🌟</h1>
+  <p>Elige la palabra correcta y justifica tu respuesta.</p>
+
+  <div class="frase" id="frase"></div>
+
+  <select id="opciones"></select><br>
+
+  <textarea id="comentario" placeholder="Escribe aquí tu fundamento..."></textarea><br>
+
+  <button onclick="verificar()">Comprobar</button>
+
+  <div id="resultado"></div>
+  <div id="puntos">Puntos: 0</div>
+
+  <script>
+    const frases = [
+      {texto: "El ser es ___ y eterno. (Parménides)", respuesta: "uno", opciones: ["uno", "muchos", "ilusorio"]},
+      {texto: "El ser es uno e ___. (Parménides)", respuesta: "inmutable", opciones: ["inmutable", "cambiante", "ilusorio"]},
+      {texto: "El no-ser no ___. (Parménides)", respuesta: "existe", opciones: ["existe", "cambia", "dura"]},
+      {texto: "Todo fluye, nada ___. (Heráclito)", respuesta: "permanece", opciones: ["permanece", "cambia", "existe"]},
+      {texto: "No se puede entrar dos veces en el mismo ___. (Heráclito)", respuesta: "río", opciones: ["río", "camino", "ser"]},
+      {texto: "La guerra es el ___ de todas las cosas. (Heráclito)", respuesta: "padre", opciones: ["padre", "fin", "enemigo"]}
+    ];
+
+    let puntos = 0;
+    let indice = 0;
+
+    function barajar(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function mostrarFrase() {
+      if (indice < frases.length) {
+        const frase = frases[indice];
+        document.getElementById("frase").innerHTML = frase.texto.replace("___", "<strong>___</strong>");
+        const opciones = document.getElementById("opciones");
+        opciones.innerHTML = "";
+        barajar([...frase.opciones]).forEach(opcion => {
+          const opt = document.createElement("option");
+          opt.value = opcion;
+          opt.textContent = opcion;
+          opciones.appendChild(opt);
+        });
+        document.getElementById("comentario").value = "";
+        document.getElementById("resultado").textContent = "";
+      } else {
+        document.getElementById("frase").textContent = "🎉 ¡Juego terminado!";
+        document.getElementById("opciones").style.display = "none";
+        document.getElementById("comentario").style.display = "none";
+        document.querySelector("button").style.display = "none";
+      }
+    }
+
+    function verificar() {
+      const seleccion = document.getElementById("opciones").value;
+      const comentario = document.getElementById("comentario").value;
+      const frase = frases[indice];
+
+      if (seleccion === frase.respuesta) {
+        puntos++;
+        document.getElementById("resultado").textContent = "✅ Correcto";
+        document.getElementById("resultado").style.color = "green";
+      } else {
+        document.getElementById("resultado").textContent = "❌ Incorrecto. La respuesta era: " + frase.respuesta;
+        document.getElementById("resultado").style.color = "red";
+      }
+
+      if (comentario.trim() !== "") {
+        console.log("Comentario del estudiante:", comentario); // se puede guardar o mostrar
+      }
+
+      document.getElementById("puntos").textContent = "Puntos: " + puntos;
+      indice++;
+      setTimeout(mostrarFrase, 1500);
+    }
+
+    mostrarFrase();
+  </script>
+</body>
+</html>
